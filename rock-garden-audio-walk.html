@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Rock Garden — Audio Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --moss: #4A6741;
+  --moss-dark: #3A5231;
+  --moss-glow: rgba(74,103,65,0.25);
+  --sage: #8B9E7E;
+  --sage-light: #C5D4B8;
+  --sage-pale: #E8EFE2;
+  --cream: #F5F2EC;
+  --warm-white: #FAFAF7;
+  --stone: #D4CFC6;
+  --stone-light: #E8E4DC;
+  --bark: #5C4A3A;
+  --bark-light: #7D6B5A;
+  --petal: #D4A88C;
+  --petal-light: #E8CDB8;
+  --petal-pale: #F5E6D8;
+  --text: #2C2C2C;
+  --text-muted: #6B6B6B;
+  --text-light: #9A9A9A;
+  --white: #FFFFFF;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'Nunito', 'Segoe UI', sans-serif;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ─── APP CONTAINER ─── */
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(170deg, var(--sage-pale) 0%, var(--cream) 35%, var(--stone-light) 70%, var(--sage-pale) 100%);
+}
+
+/* ─── SCREENS ─── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(20px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+.screen-inner {
+  flex: 1;
+  padding: 0 24px;
+  padding-bottom: 120px;
+}
+
+/* ─── HEADER BAR ─── */
+.header {
+  padding: 16px 24px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.header-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--moss);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.progress-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  padding: 0 24px 8px;
+}
+.dot {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--stone);
+  transition: all 0.4s ease;
+}
+.dot.done { background: var(--moss); }
+.dot.current { background: var(--moss); width: 20px; }
+.dot.upcoming { background: var(--stone-light); }
+
+/* ─── TYPOGRAPHY ─── */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--moss);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+/* ─── NARRATION TEXT ─── */
+.narration {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+/* ─── NAVIGATION BLOCK ─── */
+.nav-block {
+  background: rgba(74,103,65,0.08);
+  border-left: 3px solid var(--moss);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.nav-block .nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--moss);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.nav-block p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--bark);
+}
+
+/* ─── TERRAIN WARNING ─── */
+.terrain-block {
+  background: var(--petal-pale);
+  border-left: 3px solid var(--petal);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.terrain-block .terrain-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--petal);
+  margin-bottom: 4px;
+}
+.terrain-block p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bark-light);
+}
+
+/* ─── OPTIONAL BLOCK ─── */
+.optional-block {
+  border: 1.5px solid var(--sage-light);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.optional-block:hover { background: rgba(139,158,126,0.06); }
+.optional-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.optional-header span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage);
+}
+.optional-chevron {
+  transition: transform 0.3s;
+  color: var(--sage);
+  font-size: 14px;
+}
+.optional-block.open .optional-chevron { transform: rotate(180deg); }
+.optional-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+.optional-block.open .optional-content { max-height: 300px; }
+.optional-content p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  padding-top: 10px;
+}
+
+/* ─── AUDIO PLAYER ─── */
+.audio-player {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.audio-player-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.play-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--moss), var(--moss-dark));
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px var(--moss-glow);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.play-btn:active { transform: scale(0.95); }
+.play-btn svg { width: 20px; height: 20px; }
+.audio-info { flex: 1; }
+.audio-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.audio-duration {
+  font-size: 11px;
+  color: var(--text-light);
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--stone-light);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--moss), var(--sage));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s;
+}
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+.time-row span {
+  font-size: 10px;
+  color: var(--text-light);
+}
+
+/* ─── BOTTOM CTA ─── */
+.bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 24px 28px;
+  background: linear-gradient(transparent, var(--cream) 30%);
+  pointer-events: none;
+}
+.bottom-bar > * { pointer-events: all; }
+.btn-primary {
+  width: 100%;
+  padding: 16px 0;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, var(--moss), var(--moss-dark));
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 20px var(--moss-glow);
+  transition: transform 0.15s, opacity 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+.btn-small {
+  font-size: 11px;
+  text-align: center;
+  color: var(--text-light);
+  margin-top: 8px;
+}
+
+/* ─── CHIPS ─── */
+.chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 6px 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ─── HOW IT WORKS ─── */
+.how-box {
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--sage-light);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.how-box .how-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--moss);
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.how-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.how-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--sage-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--moss);
+  flex-shrink: 0;
+}
+.how-step span {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* ─── LOGO ─── */
+.logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--moss), var(--sage));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(139,158,126,0.35);
+  margin-bottom: 18px;
+}
+
+/* ─── SOUNDWAVE ─── */
+.soundwave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+.soundwave span {
+  width: 3px;
+  background: var(--moss);
+  border-radius: 2px;
+  animation: wave 1.2s ease-in-out infinite;
+}
+.soundwave span:nth-child(1) { animation-delay: 0s; }
+.soundwave span:nth-child(2) { animation-delay: 0.15s; }
+.soundwave span:nth-child(3) { animation-delay: 0.3s; }
+.soundwave span:nth-child(4) { animation-delay: 0.45s; }
+.soundwave span:nth-child(5) { animation-delay: 0.6s; }
+.soundwave.paused span { animation-play-state: paused; height: 5px !important; }
+@keyframes wave {
+  0%, 100% { height: 5px; }
+  50% { height: 18px; }
+}
+
+/* ─── AMBIENT INDICATOR ─── */
+.ambient-indicator {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--moss);
+  z-index: 100;
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+.ambient-indicator.visible { opacity: 1; }
+.ambient-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--moss);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ─── FINISH SCREEN ─── */
+.finish-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--sage-pale);
+  border: 2px solid rgba(74,103,65,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+.finish-icon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--moss);
+}
+
+/* ─── LEAF DECORATION ─── */
+.leaf-bg {
+  position: absolute;
+  top: 60px;
+  right: 18px;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* ─── FADE IN ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.5s ease forwards;
+  opacity: 0;
+}
+.fade-up-1 { animation-delay: 0.1s; }
+.fade-up-2 { animation-delay: 0.2s; }
+.fade-up-3 { animation-delay: 0.3s; }
+.fade-up-4 { animation-delay: 0.4s; }
+.fade-up-5 { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- Ambient sound indicator -->
+<div class="ambient-indicator" id="ambientIndicator" onclick="toggleAmbient()">
+  <div class="ambient-dot" id="ambientDot"></div>
+  <span id="ambientLabel">Ambient on</span>
+</div>
+
+<div id="app">
+<!-- All screens are rendered by JS -->
+</div>
+
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  AUDIO FILES — HOW TO ADD YOUR RECORDINGS           ║
+  ╠══════════════════════════════════════════════════════╣
+  ║  1. Place your audio files in an "audio" folder     ║
+  ║     alongside this HTML file.                       ║
+  ║                                                      ║
+  ║  2. Name them:                                       ║
+  ║     audio/start.mp3                                  ║
+  ║     audio/point1.mp3                                 ║
+  ║     audio/point2.mp3                                 ║
+  ║     audio/point3.mp3                                 ║
+  ║     audio/point4.mp3                                 ║
+  ║     audio/point5.mp3                                 ║
+  ║     audio/point6.mp3                                 ║
+  ║     audio/finish.mp3                                 ║
+  ║     audio/ambient.mp3  (looping background sound)    ║
+  ║                                                      ║
+  ║  3. The app will detect and play them automatically. ║
+  ║     If a file is missing, it shows the narration     ║
+  ║     text instead (fallback mode).                    ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+
+<script>
+// ─── WALK DATA ───
+const STOPS = [
+  {
+    id: 'start',
+    tag: 'START POINT',
+    title: 'Welcome',
+    location: 'Bottom-left entrance to the Rock Garden',
+    duration: '~30s',
+    audioFile: 'audio/start.mp3',
+    narration: [
+      "Hey — welcome to the Rock Garden. I'm really glad you're here. Before we start, just a quick thing — this whole walk moves at your pace. I'll talk, then I'll stop, and you tap the screen whenever you're ready to keep going. No timers, no rush. It's just you and the garden.",
+      "You're standing at the lower entrance to one of Wisley's oldest spaces. It was built in 1912 from big blocks of Sussex sandstone, arranged into terraces that climb the hillside. It's full of alpine plants, little conifers, pools and waterfalls — and we're going to walk right through it."
+    ],
+    nav: "The path ahead heads to the right, gently uphill. It's gravel, about two metres wide, with low stone edges on both sides. Follow it to the right — point 1 is a short walk ahead.",
+    terrain: "The gravel is mostly firm but can shift slightly at the edges. Keep to the middle.",
+    optional: null
+  },
+  {
+    id: 'point1',
+    tag: 'POINT 1',
+    title: 'The Entrance Path',
+    location: 'Lower-left — first stretch into the garden',
+    duration: '~35s',
+    audioFile: 'audio/point1.mp3',
+    narration: [
+      "OK, so you've taken your first steps in. Have a look around — or just take it in. The sandstone here is layered in these broad, flat slabs, almost like natural shelves built into the hillside. And tucked into every gap and crevice you'll find alpine plants — these tiny, tough little things that thrive between rocks.",
+      "If you're here in spring, watch out for saxifrage — tight cushions of leaves covered in small pink or white flowers. In summer it's the rock roses with their papery yellow petals. Even in winter, the dwarf conifers hold their colour against the grey stone."
+    ],
+    nav: "Continue along the path to the right. It curves gently and stays fairly level. You're heading toward a more open area with taller trees — that's point 2, roughly 15 metres ahead.",
+    terrain: null,
+    optional: null
+  },
+  {
+    id: 'point2',
+    tag: 'POINT 2',
+    title: 'Among the Lower Terraces',
+    location: 'Lower-centre — trees and stone terraces',
+    duration: '~40s',
+    audioFile: 'audio/point2.mp3',
+    narration: [
+      "You're in the lower part of the garden now, and there are proper trees around you — not just the little dwarf ones. It feels a bit more enclosed here, more sheltered. The sandstone terraces step up on your left, and there's planting on both sides.",
+      "One thing I love about this spot — the stone has this warm, slightly rough texture. It's been out in the weather for over a hundred years, so it's got this really softened, organic feel. Where it's used as steps, the centre's been worn smooth by everyone who's walked here before you."
+    ],
+    nav: "The path curves to the right and starts to climb uphill. There are tall trees on your right — use them as a landmark. Point 3 is ahead where the planting gets denser, about 20 metres along.",
+    terrain: "Three shallow stone steps coming up — each about 15 centimetres high, nice and broad. Take them one at a time.",
+    optional: null
+  },
+  {
+    id: 'point3',
+    tag: 'POINT 3',
+    title: 'Into the Trees',
+    location: 'Mid-right — climbing through denser planting',
+    duration: '~35s',
+    audioFile: 'audio/point3.mp3',
+    narration: [
+      "Can you feel it getting a bit more green and enclosed? There are some lovely established trees here — proper canopy overhead. If you're visiting in late winter, take a breath in. See if you can catch the scent of daphne — it's this sweet, almost honeyed fragrance that carries on cold air. One of those things you smell before you see.",
+      "And listen — can you hear the water? It's getting closer. That's where we're heading next."
+    ],
+    nav: "The path bends to the left here and continues uphill. The ground levels out as you approach the centre of the garden. Follow it left — point 4 is where the water sounds are coming from, about 15 metres ahead.",
+    terrain: "The path narrows slightly to about one and a half metres. Stone edges on both sides keep you on track.",
+    optional: null
+  },
+  {
+    id: 'point4',
+    tag: 'POINT 4',
+    title: 'Pools and Water',
+    location: 'Centre — the garden\'s water features',
+    duration: '~40s',
+    audioFile: 'audio/point4.mp3',
+    narration: [
+      "There it is — can you hear it properly now? This is one of my favourite bits. There's a stream running through the whole Rock Garden, feeding little pools and waterfalls. There are actually twelve small waterfalls hidden around the garden — you won't find them all today, but you're right beside one now.",
+      "The water doesn't crash — it slips over the sandstone in thin sheets, gathers in shallow pools, then spills gently over the next ledge. Around the edges you get mosses and tiny ferns that love the dampness. If you want to just stand here and listen for a moment, go for it. The sound is actually a really useful anchor — it tells you where you are even when you're not looking at the path."
+    ],
+    nav: "Head to the left from here. The path curves left and climbs uphill. You'll hear the water fade behind you. Point 5 is up on the higher terrace, about 20 metres to your left.",
+    terrain: "The ground transitions from gravel to flat stone slabs near the pool edge — they sit about 5 centimetres above the path.",
+    optional: {
+      title: 'Using sound to navigate',
+      text: "Here's something interesting — the water isn't just pretty, it's useful for orientation. When you can hear the trickling on one side, you know where the edge of the path is. And the way the sound changes — louder beside a waterfall, quieter between pools — gives you a sense of how far you've moved without having to visually track your progress. It's like the garden is giving you audio landmarks."
+    }
+  },
+  {
+    id: 'point5',
+    tag: 'POINT 5',
+    title: 'The Upper Terraces',
+    location: 'Upper-left — higher ground with broader views',
+    duration: '~35s',
+    audioFile: 'audio/point5.mp3',
+    narration: [
+      "Look at you — you've made it to the upper garden! It feels completely different up here, right? More open, more sky. The rock formations are bigger on this level and the planting is sparser — more breathing room between things.",
+      "Those tiny conifers around you? Some of them are actually decades old — they grow incredibly slowly. Their shapes aren't trimmed by gardeners, they're sculpted by wind and weather over all those years. I think that's quite special."
+    ],
+    nav: "The path is nice and wide here — about two metres — and fairly flat. Follow it to the right. It curves along the upper edge of the garden. Point 6 is ahead on the right, about 20 metres along.",
+    terrain: null,
+    optional: {
+      title: 'Depth and distance',
+      text: "Can I share something? For those of us with monocular vision, open spaces like this can feel different — distances are harder to judge. But the big sandstone blocks are actually really helpful for that. Your brain uses them as reference points: a rock that looks small is far away, one that fills your view is close. The designers didn't know it, but by placing these solid forms at regular intervals, they created a space that works surprisingly well for people who rely on monocular depth cues."
+    }
+  },
+  {
+    id: 'point6',
+    tag: 'POINT 6',
+    title: "The Garden's Edge",
+    location: 'Top-right — the boundary before the finish',
+    duration: '~30s',
+    audioFile: 'audio/point6.mp3',
+    narration: [
+      "You're near the far edge of the Rock Garden now. The planting is denser here — taller shrubs and small trees forming a soft boundary. This is where the designed landscape meets something a bit wilder. In January and February, snowdrops appear in quiet drifts along the margins. Later in the year, ferns unfurl in the shadier corners between the last big sandstone boulders."
+    ],
+    nav: "The path curves back to the left, heading toward the top-left corner of the garden. You're on the home stretch. Follow it left — it's a gentle, mostly level walk to the finish, about 25 metres ahead.",
+    terrain: "Gentle downhill slope ahead. The surface transitions from gravel to a smoother, more compacted path.",
+    optional: null
+  },
+  {
+    id: 'finish',
+    tag: 'FINISH',
+    title: 'End of the Walk',
+    location: 'Top-left exit',
+    duration: '~15s',
+    audioFile: 'audio/finish.mp3',
+    narration: [
+      "And that's it — you've done it. You've walked the Rock Garden.",
+      "You moved through a space built over a century ago — stone from Sussex, arranged by hand, planted with species from mountains around the world. You navigated terraces, walked beside waterfalls, and climbed to the upper reaches of one of Wisley's most cherished gardens. All at your own pace, in your own way.",
+      "This guide was made for you. For the way you see, the way you move, and the time you need. Thanks for letting me walk with you."
+    ],
+    nav: null,
+    terrain: null,
+    optional: null
+  }
+];
+
+// ─── STATE ───
+let currentStop = -1; // -1 = welcome screen
+let audioElements = {};
+let ambientAudio = null;
+let ambientOn = true;
+let isPlaying = {};
+
+// ─── AUDIO SETUP ───
+function initAudio() {
+  STOPS.forEach(stop => {
+    const audio = new Audio();
+    audio.src = stop.audioFile;
+    audio.preload = 'auto';
+    audio.addEventListener('error', () => { audioElements[stop.id] = null; });
+    audio.addEventListener('canplaythrough', () => { audioElements[stop.id] = audio; });
+    audioElements[stop.id] = audio;
+  });
+  // Ambient
+  ambientAudio = new Audio();
+  ambientAudio.src = 'audio/ambient.mp3';
+  ambientAudio.loop = true;
+  ambientAudio.volume = 0.25;
+  ambientAudio.preload = 'auto';
+}
+
+function startAmbient() {
+  if (ambientAudio && ambientOn) {
+    ambientAudio.play().catch(() => {});
+    document.getElementById('ambientIndicator').classList.add('visible');
+  }
+}
+
+function toggleAmbient() {
+  ambientOn = !ambientOn;
+  if (ambientOn) {
+    ambientAudio.play().catch(() => {});
+    document.getElementById('ambientDot').style.animationPlayState = 'running';
+    document.getElementById('ambientLabel').textContent = 'Ambient on';
+  } else {
+    ambientAudio.pause();
+    document.getElementById('ambientDot').style.animationPlayState = 'paused';
+    document.getElementById('ambientLabel').textContent = 'Ambient off';
+  }
+}
+
+function playStopAudio(stopId) {
+  const audio = audioElements[stopId];
+  if (!audio || audio.error) return false;
+  // Pause any other playing audio
+  Object.keys(isPlaying).forEach(id => {
+    if (isPlaying[id] && audioElements[id]) {
+      audioElements[id].pause();
+      isPlaying[id] = false;
+    }
+  });
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+  isPlaying[stopId] = true;
+  return true;
+}
+
+function toggleStopAudio(stopId) {
+  const audio = audioElements[stopId];
+  if (!audio || audio.error) return;
+  if (isPlaying[stopId]) {
+    audio.pause();
+    isPlaying[stopId] = false;
+  } else {
+    audio.play().catch(() => {});
+    isPlaying[stopId] = true;
+  }
+  updatePlayButton(stopId);
+}
+
+function updatePlayButton(stopId) {
+  const btn = document.getElementById('play-btn-' + stopId);
+  if (!btn) return;
+  const playing = isPlaying[stopId];
+  btn.innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="white"><polygon points="8,5 20,12 8,19"/></svg>';
+  // Update wave
+  const wave = document.getElementById('wave-' + stopId);
+  if (wave) wave.classList.toggle('paused', !playing);
+}
+
+function setupProgressTracking(stopId) {
+  const audio = audioElements[stopId];
+  if (!audio || audio.error) return;
+  const fill = document.getElementById('progress-' + stopId);
+  const timeEl = document.getElementById('time-' + stopId);
+  const durEl = document.getElementById('dur-' + stopId);
+
+  audio.addEventListener('loadedmetadata', () => {
+    if (durEl) durEl.textContent = formatTime(audio.duration);
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (fill) {
+      const pct = (audio.currentTime / audio.duration) * 100;
+      fill.style.width = pct + '%';
+    }
+    if (timeEl) timeEl.textContent = formatTime(audio.currentTime);
+  });
+  audio.addEventListener('ended', () => {
+    isPlaying[stopId] = false;
+    updatePlayButton(stopId);
+  });
+}
+
+function formatTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+// ─── RENDER ───
+function renderApp() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  // Welcome screen
+  html += `
+    <div class="screen ${currentStop === -1 ? 'active' : ''}" id="screen-welcome">
+      <svg class="leaf-bg" width="90" viewBox="0 0 100 140" fill="none">
+        <path d="M50 0 C20 30 0 80 20 130 Q50 110 50 140 Q50 110 80 130 C100 80 80 30 50 0Z" fill="var(--moss)" opacity="0.9"/>
+        <path d="M50 20 Q50 80 50 130" stroke="var(--moss-dark)" stroke-width="1" opacity="0.5"/>
+      </svg>
+      <div class="screen-inner" style="display:flex;flex-direction:column;justify-content:center;padding-top:40px;">
+        <div class="fade-up fade-up-1">
+          <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+              <path d="M14 3C14 3 8 8 8 14C8 20 14 25 14 25C14 25 20 20 20 14C20 8 14 3 14 3Z" fill="white" opacity="0.9"/>
+              <circle cx="14" cy="14" r="2" fill="white" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="fade-up fade-up-2">
+          <div class="label">RHS WISLEY</div>
+          <h1>The Rock<br>Garden Walk</h1>
+          <p class="subtitle">An immersive audio guide designed for monocular vision.</p>
+        </div>
+        <div class="fade-up fade-up-3">
+          <div class="chips">
+            <div class="chip"><span style="font-size:12px">🎧</span> Audio guided</div>
+            <div class="chip"><span style="font-size:12px">⏱</span> ~5 min</div>
+            <div class="chip"><span style="font-size:12px">👆</span> Your pace</div>
+          </div>
+        </div>
+        <div class="fade-up fade-up-4">
+          <div class="how-box">
+            <div class="how-title">HOW IT WORKS</div>
+            <div class="how-step"><div class="how-num">1</div><span>Listen to each section of audio</span></div>
+            <div class="how-step"><div class="how-num">2</div><span>Tap "I'm ready" when you want to continue</span></div>
+            <div class="how-step"><div class="how-num">3</div><span>Navigation guidance helps you between stops</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <button class="btn-primary fade-up fade-up-5" onclick="goToStop(0)">Begin Your Walk</button>
+        <p class="btn-small">Put on headphones for the best experience</p>
+      </div>
+    </div>
+  `;
+
+  // Stop screens
+  STOPS.forEach((stop, i) => {
+    const isFinish = i === STOPS.length - 1;
+    const isActive = currentStop === i;
+
+    html += `
+      <div class="screen ${isActive ? 'active' : ''}" id="screen-${stop.id}">
+        <div class="header">
+          <span class="header-tag">${stop.tag}</span>
+          <span style="font-size:11px;color:var(--text-light)">${stop.duration}</span>
+        </div>
+        <div class="progress-dots">
+          ${STOPS.map((_, j) => {
+            let cls = 'dot';
+            if (j < i) cls += ' done';
+            else if (j === i) cls += ' current';
+            else cls += ' upcoming';
+            return `<div class="${cls}" style="width:${j === i ? '20px' : '8px'}"></div>`;
+          }).join('')}
+        </div>
+        <div class="screen-inner">
+          <div class="fade-up fade-up-1">
+            <h2>${stop.title}</h2>
+            <p class="subtitle">${stop.location}</p>
+          </div>
+
+          <!-- Audio Player -->
+          <div class="audio-player fade-up fade-up-2">
+            <div class="audio-player-top">
+              <button class="play-btn" id="play-btn-${stop.id}" onclick="toggleStopAudio('${stop.id}')">
+                <svg viewBox="0 0 24 24" fill="white"><polygon points="8,5 20,12 8,19"/></svg>
+              </button>
+              <div class="audio-info">
+                <div class="audio-title">${stop.tag} — ${stop.title}</div>
+                <div class="soundwave ${isPlaying[stop.id] ? '' : 'paused'}" id="wave-${stop.id}">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+            <div class="progress-bar" onclick="seekAudio(event, '${stop.id}')">
+              <div class="progress-fill" id="progress-${stop.id}"></div>
+            </div>
+            <div class="time-row">
+              <span id="time-${stop.id}">0:00</span>
+              <span id="dur-${stop.id}">${stop.duration}</span>
+            </div>
+          </div>
+
+          <!-- Narration text (fallback / read-along) -->
+          <div class="fade-up fade-up-3">
+            ${stop.narration.map(p => `<p class="narration">${p}</p>`).join('')}
+          </div>
+
+          ${stop.nav ? `
+          <!-- Navigation -->
+          <div class="nav-block fade-up fade-up-4">
+            <div class="nav-label">▸ NAVIGATION</div>
+            <p>${stop.nav}</p>
+          </div>
+          ` : ''}
+
+          ${stop.terrain ? `
+          <!-- Terrain -->
+          <div class="terrain-block">
+            <div class="terrain-label">⚠ TERRAIN NOTE</div>
+            <p>${stop.terrain}</p>
+          </div>
+          ` : ''}
+
+          ${stop.optional ? `
+          <!-- Optional -->
+          <div class="optional-block" onclick="this.classList.toggle('open')">
+            <div class="optional-header">
+              <span>✦ Optional — ${stop.optional.title}</span>
+              <span class="optional-chevron">▼</span>
+            </div>
+            <div class="optional-content">
+              <p>${stop.optional.text}</p>
+            </div>
+          </div>
+          ` : ''}
+
+          ${isFinish ? `
+          <div style="text-align:center;margin-top:16px;">
+            <div class="finish-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--moss)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            </div>
+          </div>
+          ` : ''}
+        </div>
+
+        ${!isFinish ? `
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="goToStop(${i + 1})">
+            I'm Ready — Continue
+          </button>
+        </div>
+        ` : `
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="goToStop(-1)" style="background:linear-gradient(135deg,var(--sage),var(--moss))">
+            Back to Start
+          </button>
+        </div>
+        `}
+      </div>
+    `;
+  });
+
+  app.innerHTML = html;
+
+  // Set up audio progress tracking for current stop
+  if (currentStop >= 0) {
+    const stop = STOPS[currentStop];
+    setupProgressTracking(stop.id);
+  }
+}
+
+function seekAudio(event, stopId) {
+  const audio = audioElements[stopId];
+  if (!audio || !audio.duration) return;
+  const bar = event.currentTarget;
+  const rect = bar.getBoundingClientRect();
+  const pct = (event.clientX - rect.left) / rect.width;
+  audio.currentTime = pct * audio.duration;
+}
+
+function goToStop(index) {
+  // Stop current audio
+  if (currentStop >= 0) {
+    const prevStop = STOPS[currentStop];
+    if (audioElements[prevStop.id] && isPlaying[prevStop.id]) {
+      audioElements[prevStop.id].pause();
+      audioElements[prevStop.id].currentTime = 0;
+      isPlaying[prevStop.id] = false;
+    }
+  }
+
+  currentStop = index;
+  renderApp();
+
+  // Start ambient on first interaction
+  if (index === 0) {
+    startAmbient();
+  }
+
+  // Auto-play audio for new stop
+  if (index >= 0 && index < STOPS.length) {
+    const stop = STOPS[index];
+    setTimeout(() => {
+      const hasAudio = playStopAudio(stop.id);
+      if (hasAudio) {
+        setupProgressTracking(stop.id);
+        updatePlayButton(stop.id);
+      }
+    }, 400);
+  }
+
+  // Fade ambient on finish
+  if (index === STOPS.length - 1 && ambientAudio) {
+    let vol = ambientAudio.volume;
+    const fadeOut = setInterval(() => {
+      vol -= 0.02;
+      if (vol <= 0) {
+        clearInterval(fadeOut);
+        ambientAudio.pause();
+        ambientAudio.volume = 0.25;
+      } else {
+        ambientAudio.volume = vol;
+      }
+    }, 200);
+  }
+
+  // Scroll to top
+  const activeScreen = document.querySelector('.screen.active');
+  if (activeScreen) activeScreen.scrollTop = 0;
+}
+
+// ─── INIT ───
+initAudio();
+renderApp();
+</script>
+</body>
+</html>
